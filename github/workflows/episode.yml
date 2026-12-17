@@ -1,1 +1,32 @@
-
+name: Episode Kang Cimo
+# Membuat video episode (animasi + suara narasi). Hanya dijalankan manual; hasil diunduh dari Artifacts.
+on:
+  workflow_dispatch:
+    inputs:
+      naskah:
+        description: 'Berkas naskah (JSON)'
+        default: 'episode/script.json'
+permissions:
+  contents: read
+jobs:
+  buat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Pasang FFmpeg, font, Playwright, edge-tts
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core python3-pip
+          pip install --break-system-packages edge-tts
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Tangkap layar situs asli
+        env: { SITE_URL: '${{ secrets.SITE_URL }}' }
+        continue-on-error: true
+        run: node episode/capture.js "$SITE_URL" episode/shots
+      - name: Render episode
+        run: node episode/episode.js --script "${{ inputs.naskah }}" --shots episode/shots --out hasil/episode.mp4 --tts
+      - uses: actions/upload-artifact@v4
+        with: { name: episode-kang-cimo, path: hasil/, retention-days: 30 }
