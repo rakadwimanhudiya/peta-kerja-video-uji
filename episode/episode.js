@@ -7,6 +7,7 @@ const { spawn, execFileSync, spawnSync } = require('child_process');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : (process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : true); };
 const W = 1080, H = 1920, FPS = +arg('fps', 24);
 const SCRIPT = JSON.parse(fs.readFileSync(arg('script', 'script.json'), 'utf8'));
+const MUSIC = (() => { const m = arg('music', ''); const d = path.join(path.dirname(path.resolve(arg('script', 'script.json'))), 'musik.mp3'); return m && m !== true ? m : (fs.existsSync(d) ? d : ''); })();
 const SHOTS = arg('shots', 'shots'), OUT = arg('out', 'out/episode.mp4'), USE_TTS = !!arg('tts', false), LIMIT = +arg('limit', 0);
 const { chromium } = require(fs.existsSync('/opt/npm-tools/node_modules/playwright') ? '/opt/npm-tools/node_modules/playwright' : 'playwright');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ep-'));
@@ -69,7 +70,7 @@ const pageHtml = require('./stage')(JSON.stringify({ TL, ENV, TOTAL, FPS, IMG, s
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   const AT = arg('at', '');
   if (AT) { for (const t of String(AT).split(',').map(Number)) { await page.evaluate((x) => window.frame(x), t); await page.screenshot({ path: path.join(path.dirname(OUT), `still_${t}.png`) }); } await browser.close(); return; }
-  const silent = narr ? path.join(tmp, 'v.mp4') : OUT;
+  const silent = (narr || MUSIC) ? path.join(tmp, 'v.mp4') : OUT;
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', silent], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise((res, rej) => { ff.on('close', (c) => (c === 0 ? res() : rej(new Error('ffmpeg ' + c)))); });
   const n = LIMIT ? Math.min(LIMIT * FPS, Math.ceil(TOTAL * FPS)) : Math.ceil(TOTAL * FPS);
@@ -81,6 +82,12 @@ const pageHtml = require('./stage')(JSON.stringify({ TL, ENV, TOTAL, FPS, IMG, s
     if (f % 240 === 0) console.log(`frame ${f}/${n} (${((Date.now() - t0) / 1000).toFixed(0)} dtk)`);
   }
   ff.stdin.end(); await done; await browser.close();
-  if (narr) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', silent, '-i', narr, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', OUT]);
+  if (narr || MUSIC) {
+    const inp = ['-y', '-loglevel', 'error', '-i', silent]; let fc;
+    if (narr && MUSIC) { inp.push('-i', narr, '-stream_loop', '-1', '-i', MUSIC); fc = `[1:a]asplit=2[nv][sc];[2:a]atrim=0:${TOTAL.toFixed(2)},volume=0.30,afade=t=out:st=${(TOTAL - 3).toFixed(2)}:d=3[m];[m][sc]sidechaincompress=threshold=0.02:ratio=10:attack=15:release=500[d];[nv][d]amix=inputs=2:duration=first:normalize=0[a]`; }
+    else if (narr) { inp.push('-i', narr); fc = '[1:a]anull[a]'; }
+    else { inp.push('-stream_loop', '-1', '-i', MUSIC); fc = `[1:a]atrim=0:${TOTAL.toFixed(2)},volume=0.8,afade=t=out:st=${(TOTAL - 3).toFixed(2)}:d=3[a]`; }
+    execFileSync('ffmpeg', [...inp, '-filter_complex', fc, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', OUT]);
+  }
   console.log('Selesai:', OUT, narr ? '(dengan suara)' : '(tanpa suara)');
 })().catch((e) => { console.error(e); process.exit(1); });
