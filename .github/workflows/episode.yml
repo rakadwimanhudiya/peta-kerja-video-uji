@@ -25,8 +25,13 @@ jobs:
       - name: Tangkap layar situs asli
         env: { SITE_URL: '${{ secrets.SITE_URL }}' }
         continue-on-error: true
-        run: node episode/capture.js "$SITE_URL" episode/shots
+        run: |
+          node episode/capture.js "$SITE_URL" episode/shots 2>&1 | tee capture.log
+          echo "::notice title=Tangkap layar::$(grep -E 'OK|GAGAL|Tertangkap' capture.log | tr '\n' ' ' | cut -c1-400)"
       - name: Render episode
-        run: node episode/episode.js --script "${{ inputs.naskah }}" --shots episode/shots --out hasil/episode.mp4 --tts
+        run: |
+          mkdir -p hasil
+          node episode/episode.js --script "${{ inputs.naskah }}" --shots episode/shots --out hasil/episode.mp4 --tts 2>&1 | tee hasil/log.txt
+          echo "::notice title=Hasil render::$(grep -E 'Durasi|TTS|Selesai' hasil/log.txt | tr '\n' ' ' | cut -c1-400)"
       - uses: actions/upload-artifact@v4
         with: { name: episode-kang-cimo, path: hasil/, retention-days: 30 }

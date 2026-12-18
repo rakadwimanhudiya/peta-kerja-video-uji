@@ -2,18 +2,79 @@
   "judul": "Episode 1: Peta di Tangan",
   "site": "petakerjacimahi.netlify.app",
   "scenes": [
-    { "id": "masalah", "pre": 3.2, "post": 1.4, "lines": [
-      { "who": "cimo", "text": "Info loker ada di mana-mana, tapi mana yang dekat rumah? Dani, temanku, sampai bingung sendiri." } ] },
-    { "id": "peta", "pre": 1.2, "post": 1.6, "shot": "home", "lines": [
-      { "who": "cimo", "text": "Makanya ada Peta Kerja. Semua lowongan tampil sebagai titik di peta, jadi langsung kelihatan lokasinya." } ] },
-    { "id": "terdekat", "pre": 1.0, "post": 1.6, "shot": "list", "lines": [
-      { "who": "cimo", "text": "Daftarnya bisa diurutkan dari yang paling dekat, dan disaring sesuai kategori pekerjaan." },
-      { "who": "dani", "text": "Lho, ada yang cuma dua kilometer dari rumahku!" } ] },
-    { "id": "detail", "pre": 1.0, "post": 1.6, "shot": "detail", "lines": [
-      { "who": "cimo", "text": "Ketuk satu lowongan, syarat dan cara melamarnya ada di satu halaman." } ] },
-    { "id": "cv", "pre": 1.0, "post": 1.8, "shot": "cv", "lines": [
-      { "who": "cimo", "text": "Belum punya CV? Buat langsung di sini, lalu kirim ke lowongan yang kamu mau." } ] },
-    { "id": "penutup", "pre": 1.2, "post": 4.0, "lines": [
-      { "who": "cimo", "text": "Peta Kerja, aplikasi independen karya anak Cimahi. Coba sendiri, ya. Sampai jumpa di Episode dua!" } ] }
+    {
+      "id": "masalah",
+      "pre": 3.2,
+      "post": 1.4,
+      "lines": [
+        {
+          "who": "cimo",
+          "text": "Malam-malam gini, notif loker masuk terus. Tapi... yang mana yang dekat rumah, ya? Dani aja sampai pusing."
+        }
+      ]
+    },
+    {
+      "id": "peta",
+      "pre": 1.2,
+      "post": 1.6,
+      "shot": "home",
+      "lines": [
+        {
+          "who": "cimo",
+          "text": "Nah, makanya ada Peta Kerja! Semua lowongan muncul sebagai titik di peta. Jadi kamu langsung tahu, lokasinya di mana."
+        }
+      ]
+    },
+    {
+      "id": "terdekat",
+      "pre": 1.0,
+      "post": 1.6,
+      "shot": "list",
+      "lines": [
+        {
+          "who": "cimo",
+          "text": "Mau yang paling dekat? Tinggal diurutkan. Mau sesuai bidangmu? Pilih aja kategorinya."
+        },
+        {
+          "who": "dani",
+          "text": "Wah! Ada yang cuma dua kilometer dari rumahku!"
+        }
+      ]
+    },
+    {
+      "id": "detail",
+      "pre": 1.0,
+      "post": 1.6,
+      "shot": "detail",
+      "lines": [
+        {
+          "who": "cimo",
+          "text": "Ketuk satu lowongan, dan semuanya ada di sini. Syarat, sampai cara melamarnya, lengkap di satu halaman."
+        }
+      ]
+    },
+    {
+      "id": "cv",
+      "pre": 1.0,
+      "post": 1.8,
+      "shot": "cv",
+      "lines": [
+        {
+          "who": "cimo",
+          "text": "Belum punya CV? Tenang. Buat langsung di sini, terus kirim ke lowongan yang kamu mau."
+        }
+      ]
+    },
+    {
+      "id": "penutup",
+      "pre": 1.2,
+      "post": 4.0,
+      "lines": [
+        {
+          "who": "cimo",
+          "text": "Cari kerja dekat rumah, sekarang jauh lebih gampang. Coba Peta Kerja sekarang, ya! Sampai jumpa di episode dua!"
+        }
+      ]
+    }
   ]
 }

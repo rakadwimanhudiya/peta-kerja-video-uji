@@ -171,7 +171,7 @@ SC.penutup = (lt, dur, t) => {
   c.aL = 150 + Math.sin(t * 7) * 18; c.aR = 8; d.aR = 140 + Math.sin(t * 7 + 1) * 16; d.aL = 8; c.look = [0, -2]; d.look = [-3, -2];
   $('#sun').setAttribute('cy', 1180 - eio(lt / dur) * 200);
   const ti = $('#title'); const a = clamp((lt - 1.2) / .6); ti.style.opacity = a; ti.style.top = '300px';
-  ti.innerHTML = `<div style="font-size:130px;font-weight:900;letter-spacing:-3px;text-shadow:0 10px 30px #0008">PETA KERJA</div><div style="font-size:42px;font-weight:700;margin-top:6px">aplikasi independen karya anak Cimahi</div><div style="display:inline-block;margin-top:30px;padding:16px 38px;border-radius:50px;background:#0f172a;font-size:46px;font-weight:800;color:#fde047">${D.site}</div>`;
+  ti.innerHTML = `<div style="font-size:130px;font-weight:900;letter-spacing:-3px;text-shadow:0 10px 30px #0008">PETA KERJA</div><div style="font-size:42px;font-weight:700;margin-top:6px">Cari lowongan, tinggal buka peta</div><div style="display:inline-block;margin-top:30px;padding:16px 38px;border-radius:50px;background:#0f172a;font-size:46px;font-weight:800;color:#fde047">${D.site}</div>`;
   const e2 = $('#paper'); e2.style.display = 'none';
   tag(0, 'Episode 2 segera hadir', 330, 1700, clamp((lt - 3) / .6), '#fde047');
   const cam = $('#cam'); cam.style.transform = `scale(${1 + .05 * eio(lt / dur)})`;

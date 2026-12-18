@@ -16,8 +16,8 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ep-'));
 const VOICES = { cimo: { v: 'id-ID-ArdiNeural', rate: '+10%', pitch: '+8Hz' }, dani: { v: 'id-ID-ArdiNeural', rate: '+0%', pitch: '-6Hz' } };
 function durasiAudio(f) { return +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString().trim(); }
 function ttsLine(line, i) {
-  const out = path.join(tmp, `l${i}.mp3`), v = VOICES[line.who] || VOICES.cimo;
-  const r = spawnSync('python3', ['-c', `import asyncio,edge_tts,sys\nasync def m():\n  c=edge_tts.Communicate(sys.argv[1],sys.argv[2],rate=sys.argv[3],pitch=sys.argv[4]);await c.save(sys.argv[5])\nasyncio.run(m())`, line.text, v.v, v.rate, v.pitch, out], { timeout: 60000 });
+  const out = path.join(tmp, `l${i}.mp3`);
+  const r = spawnSync('python3', [path.join(__dirname, 'tts.py'), line.text, line.who || 'cimo', out], { timeout: 180000 });
   if (r.status !== 0 || !fs.existsSync(out) || fs.statSync(out).size < 500) throw new Error('TTS gagal: ' + String(r.stderr || '').split('\n').slice(-3).join(' '));
   return out;
 }
