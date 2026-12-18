@@ -1,0 +1,27 @@
+name: Ambil layar & logo asli
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  aset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Pasang Playwright
+        run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - name: Ambil layar situs
+        env: { SITE_URL: '${{ secrets.SITE_URL }}' }
+        run: |
+          node episode/capture.js "$SITE_URL" aset 2>&1 | tee aset-log.txt
+          node episode/capture_logo.js "$SITE_URL" aset 2>&1 | tee -a aset-log.txt
+          cp aset-log.txt aset/log.txt
+      - name: Simpan ke cabang aset
+        run: |
+          git config user.name "aset-bot"; git config user.email "bot@users.noreply.github.com"
+          git checkout --orphan aset
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          find . -mindepth 1 -maxdepth 1 ! -name aset ! -name .git -exec rm -rf {} +
+          git add aset && git commit -m "layar dan logo asli" && git push -f origin aset
