@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const base = ((process.argv[2] || process.env.SITE_URL || '') || 'petakerjacimahi.netlify.app').replace(/\/$/, '').replace(/^(?!https?:)/, 'https://');
 const out = process.argv[3] || 'aset'; fs.mkdirSync(out, { recursive: true });
 const log = []; const L = (...a) => { const s = a.join(' '); console.log(s); log.push(s); };
-const HIDE = '*{animation-duration:0s !important;transition-duration:0s !important}#toastContainer{display:none !important}header,nav,.sticky,[class*=sticky]{display:none !important}';
+const HIDE = '*{animation-duration:0s !important;transition-duration:0s !important}#toastContainer{display:none !important}header{display:none !important}';
 async function open(browser, o) {
   const ctx = await browser.newContext(Object.assign({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, locale: 'id-ID', timezoneId: 'Asia/Jakarta', geolocation: { latitude: -6.872, longitude: 107.542 }, permissions: ['geolocation'] }, o));
   const page = await ctx.newPage(); page.setDefaultTimeout(20000);
@@ -18,7 +18,7 @@ const step = async (n, fn) => { try { await fn(); L('OK', n); } catch (e) { L('G
 (async () => {
   const browser = await chromium.launch({ args: ['--no-sandbox'] });
   try {
-    let { ctx, page } = await open(browser, { isMobile: true, hasTouch: true });
+    let { ctx, page } = await open(browser, {});
     const dists = await page.evaluate(() => [...document.querySelectorAll('#jobListContainer > *')].map((c) => (/JARAK\s*([\d.,]+\s*k?m)/i.exec(c.innerText) || [])[1])); L('jarak kartu:', JSON.stringify(dists));
     const mapBox = async () => page.evaluate(() => { const e = document.querySelector('.leaflet-container'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: Math.max(0, r.x), y: Math.max(0, r.y), width: Math.min(r.width, innerWidth), height: Math.min(r.height, innerHeight) }; });
     await step('peta-awal', async () => { const b = await mapBox(); await page.waitForTimeout(1200); await page.screenshot({ path: path.join(out, 'peta-awal.png'), clip: b }); L('kotak peta', JSON.stringify(b)); });
