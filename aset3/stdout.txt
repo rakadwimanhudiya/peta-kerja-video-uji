@@ -1,0 +1,2 @@
+id/kelas pratinjau: ["DIV#cvPhotoPreviewWrap.w-20 h-20 rounded-full bg-slate-100 bord vis=true","DIV#cvPreviewWrap.bg-white shadow-lg mx-auto overflow-hidd vis=true","DIV#cvPreview.cv-page vis=true"]
+tombol: ["Kembali ke Peta Kerja","PDF","Word","CV / Resume","Surat Lamaran Kerja","Desain Menarik Dua kolom berwarna, cocok","Desain Biasa Hitam putih klasik, cocok u","Tambah","Tambah","Tambah","Tambah"]
