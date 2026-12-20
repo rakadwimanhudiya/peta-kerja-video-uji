@@ -1,0 +1,26 @@
+semua jarak: ["196 m","1.3 km","1.3 km","1.3 km","2.7 km","2.9 km","2.9 km","3.2 km","3.4 km","3.9 km","4.6 km","4.6 km","4.6 km","4.6 km","5.3 km","5.5 km","5.8 km","7.4 km","7.4 km","7.4 km","30.2 km"]
+baris 629/358
+OK layar-filter-semua
+filterbox {"x":0,"y":2,"width":390,"height":47}
+OK filter-bar-semua
+listbox {"x":0,"y":6.375,"width":390,"height":837.625}
+OK daftar-semua
+OK peta-semua
+peta disembunyikan sticky DIV lg:col-span-7 order-1 lg:order-2 sticky top-20
+OK banner semua
+OK kartu semua 6
+OK kartu-semua
+jarak retail ["1.3 km","2.9 km","2.9 km","5.3 km","7.4 km","7.4 km","7.4 km"]
+OK layar-filter-retail
+OK filter-bar-retail
+OK daftar-retail
+peta disembunyikan sticky DIV lg:col-span-7 order-1 lg:order-2 sticky top-20
+OK banner retail
+OK kartu retail 6
+OK kartu-retail
+OK peta-retail
+jarak jasa ["196 m","1.3 km","2.7 km","3.9 km","4.6 km","4.6 km","4.6 km","4.6 km","5.5 km"]
+OK layar-filter-jasa
+OK filter-bar-jasa
+OK daftar-jasa
+OK peta-jasa
