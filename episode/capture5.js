@@ -12,7 +12,7 @@ const clean = (page) => page.evaluate(() => {
   document.querySelectorAll('[id*=netlify i],[class*=netlify i],[id*=survey i],[id*=testimonial i],[id*=toast i]').forEach((e) => e.style.setProperty('display', 'none', 'important'));
   document.querySelectorAll('body > *').forEach((e) => { if (e.shadowRoot && /netlify/i.test(e.shadowRoot.innerHTML)) e.style.setProperty('display', 'none', 'important'); });
 });
-const shot = async (page, nm, sel) => { await clean(page); if (sel) await page.evaluate((s) => { const e = document.querySelector(s); if (e) { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -12); } }, sel); await page.waitForTimeout(500); await page.screenshot({ path: path.join(out, nm + '.png') }); };
+const shot = async (page, nm, sel) => { await clean(page); if (sel) await page.evaluate((s) => { const e = document.querySelector(s); if (e) { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -12); } }, sel); await page.waitForTimeout(500); await page.screenshot({ path: path.join(out, nm + '.png'), clip: { x: 0, y: 0, width: 390, height: 778 } }); };
 (async () => {
   const browser = await chromium.launch({ args: ['--no-sandbox'] });
   try {
@@ -23,9 +23,9 @@ const shot = async (page, nm, sel) => { await clean(page); if (sel) await page.e
     await page.evaluate(() => document.querySelectorAll('#surveyModal,#testimonialModal,#infoModal').forEach((m) => m.classList.add('hidden'))).catch(() => {});
     L('id/kelas pratinjau:', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('[id],[class]')].filter((e) => /preview|pratinjau|hasil|result/i.test(e.id + ' ' + e.className)).slice(0, 15).map((e) => e.tagName + '#' + e.id + '.' + String(e.className).slice(0, 40) + ' vis=' + !!e.offsetParent))));
     L('tombol:', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('button,a')].filter((e) => e.offsetParent).map((e) => e.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)).slice(0, 40))));
-    await page.setViewportSize({ width: 390, height: 778 });
+    await page.setViewportSize({ width: 390, height: 860 });
     const noBadge = () => page.evaluate(() => { document.querySelectorAll('body > *').forEach((e) => { if (e.shadowRoot) e.style.setProperty('display', 'none', 'important'); }); document.querySelectorAll('body *').forEach((e) => { if (getComputedStyle(e).position === 'fixed' && /Powered by|Netlify/i.test(e.textContent || '')) e.style.setProperty('display', 'none', 'important'); }); });
-    const at = async (nm, sel, off) => { await noBadge(); await clean(page); await page.evaluate(([s, o]) => { const e = document.querySelector(s); const y = e.getBoundingClientRect().top + scrollY - o; window.scrollTo(0, y); }, [sel, off]); await page.waitForTimeout(600); await noBadge(); await page.screenshot({ path: path.join(out, nm + '.png') }); };
+    const at = async (nm, sel, off) => { await noBadge(); await clean(page); await page.evaluate(([s, o]) => { const e = document.querySelector(s); const y = e.getBoundingClientRect().top + scrollY - o; window.scrollTo(0, y); }, [sel, off]); await page.waitForTimeout(600); await noBadge(); await page.screenshot({ path: path.join(out, nm + '.png'), clip: { x: 0, y: 0, width: 390, height: 778 } }); };
     const tabs = await page.evaluateHandle(() => [...document.querySelectorAll('button')].find((b) => /CV \/ Resume/.test(b.textContent)));
     await tabs.asElement().evaluate((e) => e.setAttribute('id', 'tabCvX'));
     await at('v-A-kosong', '#tabCvX', 66);
@@ -40,7 +40,7 @@ const shot = async (page, nm, sel) => { await clean(page); if (sel) await page.e
     await at('v-C-keahlian', 'input[placeholder="cth. SMK Teknik Komputer dan Jaringan"]', 170);
     await at('v-C2-keahlian', '#cvKeahlian', 330);
     await at('v-D-hasil', '#cvPreviewWrap', 60);
-    await page.evaluate(() => window.scrollBy(0, 330)); await page.waitForTimeout(400); await noBadge(); await page.screenshot({ path: path.join(out, 'v-D2-hasil.png') });
+    await page.evaluate(() => window.scrollBy(0, 330)); await page.waitForTimeout(400); await noBadge(); await page.screenshot({ path: path.join(out, 'v-D2-hasil.png'), clip: { x: 0, y: 0, width: 390, height: 778 } });
     await ctx.close();
   } finally { await browser.close(); }
   fs.writeFileSync(path.join(out, 'log.txt'), log.join('\n') + '\n');
