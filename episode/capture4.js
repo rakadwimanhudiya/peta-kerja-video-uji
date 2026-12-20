@@ -7,6 +7,13 @@ const out = process.argv[3] || 'aset2'; fs.mkdirSync(out, { recursive: true });
 const log = []; const L = (...a) => { const s = a.join(' '); console.log(s); log.push(s); };
 const HIDE = '*{animation-duration:0s !important;transition-duration:0s !important}#toastContainer{display:none !important}header{display:none !important}';
 const step = async (n, fn) => { try { await fn(); L('OK', n); } catch (e) { L('GAGAL', n, String(e.message).split('\n')[0]); } };
+const clean = (page) => page.evaluate(() => {
+  const kill = (e) => e && e.remove();
+  document.querySelectorAll('body *').forEach((e) => { const cs = getComputedStyle(e); if (cs.position === 'fixed' && !e.closest('.leaflet-container') && /Sudah pakai|Powered by|Netlify|Isi Sekarang|survei/i.test(e.innerText || e.textContent || '')) kill(e); });
+  document.querySelectorAll('[id*=netlify i],[class*=netlify i],[id*=survey i],[id*=testimonial i],[id*=toast i]').forEach((e) => { e.style.setProperty('display', 'none', 'important'); });
+  document.querySelectorAll('body > *').forEach((e) => { if (e.shadowRoot && /netlify/i.test(e.shadowRoot.innerHTML)) e.style.setProperty('display', 'none', 'important'); });
+});
+const rowScroll = (page, left) => page.evaluate((l) => { let e = document.getElementById('categoryFilter'); while (e && !(e.scrollWidth > e.clientWidth + 4)) e = e.parentElement; if (e) { e.scrollLeft = l ? e.scrollWidth : 0; return e.scrollWidth + '/' + e.clientWidth; } return 'tak ada baris geser'; }, left);
 const setSel = (page, id, v) => page.evaluate(([i, val]) => { const s = document.getElementById(i); s.value = val; s.dispatchEvent(new Event('change', { bubbles: true })); }, [id, v]);
 (async () => {
   const browser = await chromium.launch({ args: ['--no-sandbox'] });
@@ -22,14 +29,14 @@ const setSel = (page, id, v) => page.evaluate(([i, val]) => { const s = document
     const listBox = (n) => page.evaluate((k) => { const c = [...document.querySelectorAll('#jobListContainer > *')]; const a = c[0], b = c[Math.min(k, c.length) - 1]; a.scrollIntoView({ block: 'start' }); window.scrollBy(0, -14); const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return { x: 0, y: Math.max(0, ra.y - 8), width: innerWidth, height: Math.min(rb.bottom - ra.y + 16, innerHeight - Math.max(0, ra.y - 8)) }; }, n);
     const mapBox = () => page.evaluate(() => { const e = document.querySelector('.leaflet-container'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: Math.max(0, r.x), y: Math.max(0, r.y), width: Math.min(r.width, innerWidth), height: Math.min(r.height, innerHeight) }; });
     L('semua jarak:', JSON.stringify(await dists()));
-    await step('layar-filter-semua', async () => { await toFilter(); await page.waitForTimeout(900); await page.screenshot({ path: path.join(out, 'layar-filter-semua.png') }); });
+    await step('layar-filter-semua', async () => { await toFilter(); await page.waitForTimeout(900); await clean(page); L('baris', await rowScroll(page, false)); await page.screenshot({ path: path.join(out, 'layar-filter-semua.png') }); await rowScroll(page, true); await page.waitForTimeout(300); await page.screenshot({ path: path.join(out, 'layar-sektor-semua.png') }); await rowScroll(page, false); });
     await step('filter-bar-semua', async () => { await toFilter(); const b = await filterBox(); L('filterbox', JSON.stringify(b)); await page.screenshot({ path: path.join(out, 'filter-bar-semua.png'), clip: b }); });
     await step('daftar-semua', async () => { const b = await listBox(4); L('listbox', JSON.stringify(b)); await page.waitForTimeout(700); await page.screenshot({ path: path.join(out, 'daftar-semua.png'), clip: b }); });
     await step('peta-semua', async () => { const b = await mapBox(); await page.waitForTimeout(1500); await page.screenshot({ path: path.join(out, 'peta-semua.png'), clip: b }); });
     for (const [nm, val] of [['retail', 'Perdagangan & Retail'], ['jasa', 'Jasa & Pelayanan']]) {
       await setSel(page, 'categoryFilter', val); await page.waitForTimeout(2500);
       L('jarak', nm, JSON.stringify(await dists()));
-      await step('layar-filter-' + nm, async () => { await toFilter(); await page.waitForTimeout(900); await page.screenshot({ path: path.join(out, 'layar-filter-' + nm + '.png') }); });
+      await step('layar-filter-' + nm, async () => { await toFilter(); await page.waitForTimeout(900); await clean(page); await rowScroll(page, false); await page.screenshot({ path: path.join(out, 'layar-filter-' + nm + '.png') }); await rowScroll(page, true); await page.waitForTimeout(300); await page.screenshot({ path: path.join(out, 'layar-sektor-' + nm + '.png') }); await rowScroll(page, false); });
       await step('filter-bar-' + nm, async () => { await toFilter(); const b = await filterBox(); await page.screenshot({ path: path.join(out, 'filter-bar-' + nm + '.png'), clip: b }); });
       await step('daftar-' + nm, async () => { const b = await listBox(4); await page.waitForTimeout(700); await page.screenshot({ path: path.join(out, 'daftar-' + nm + '.png'), clip: b }); });
       await step('peta-' + nm, async () => { const b = await mapBox(); await page.waitForTimeout(2500); await page.screenshot({ path: path.join(out, 'peta-' + nm + '.png'), clip: b }); });
